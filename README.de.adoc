@@ -16,6 +16,14 @@ Wilhelm Meier <wilhelm.wm.meier@googlemail.com>
 
 *Deutsch* | link:README.adoc[English]
 
+[IMPORTANT]
+====
+*Geänderter Fork (TomCat1881/LUA, Branch `TABtoLED`).* Dieses Repository enthält eine geänderte
+Fassung von `lvglMultiSwNG`: Der gewählte TAB wird an den LEDs der Funktionstasten angezeigt (z. B. TX16S MK3).
+Details auf Deutsch und Englisch: link:WIDGETS/lvglMultiSwNG/README.TABtoLED.md[README.TABtoLED.md].
+Releases dieses Forks heißen `lvglMultiSwNG-TABtoLED-v...` und sind keine Original-Releases von Wilhelm Meier.
+====
+
 == Aktuelle Releases
 
 [cols="1,1,3,2",options="header"]
