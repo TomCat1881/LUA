@@ -1,0 +1,151 @@
+# lvglMultiSwNG – TABtoLED
+
+**Deutsch** | [English](#english)
+
+> **Geänderte Version.** Dies ist eine veränderte Fassung des Widgets
+> `lvglMultiSwNG` von Wilhelm Meier ([wimalopaan/LUA](https://github.com/wimalopaan/LUA)),
+> gepflegt im Fork [TomCat1881/LUA](https://github.com/TomCat1881/LUA), Branch `TABtoLED`.
+> Releases dieser Version heißen `lvglMultiSwNG-TABtoLED-v…` und sind keine
+> Original-Releases. Lizenz: GPL-3.0-or-later, wie das Original (siehe `LICENSE`).
+
+## Was ist neu?
+
+Die Funktionstasten **SW1 bis SW6** des Radiomaster **TX16S MK3** zeigen an,
+welcher TAB gerade im Widget offen ist:
+
+- Du wählst einen TAB mit der Funktionstaste **oder** tippst ihn auf dem
+  Display an (Pfeile oben im Vollbild).
+- Die LED der Taste, die diesem TAB zugeordnet ist, leuchtet **grün**.
+- Die LEDs der anderen zugeordneten Tasten sind **aus**.
+- Hat der TAB keine Taste, sind alle zugeordneten LEDs aus.
+
+Das funktioniert auf jedem Sender mit anpassbaren Schaltern und der
+Lua-Funktion `setCFSLedColor` (geprüft im Quellcode von EdgeTX **2.12.6**
+für den TX16S MK3). Sender ohne diese Funktion arbeiten wie bisher.
+
+## Einrichtung Schritt für Schritt
+
+### 1. Widget installieren
+
+1. Das Release-ZIP `lvglMultiSwNG-TABtoLED_<version>.zip` herunterladen.
+2. Den Inhalt in das **Hauptverzeichnis der SD-Karte** entpacken. Danach
+   liegt das Widget in `/WIDGETS/lvglMultiSwNG/`. Vorhandene Dateien ersetzen.
+3. Sender neu starten.
+
+### 2. Funktionstasten einstellen (für jede Taste SW1 bis SW6)
+
+Am Sender: **MODELL** → **Anpassbare Schalter**
+(englisch: *MODEL* → *Customizable Switches*). Dann für jede Taste:
+
+| Einstellung | Wert | Warum |
+|---|---|---|
+| Typ | **Taster** (*Toggle*) | Jeder Druck ist ein neues Signal. So kannst du nach dem Antippen auf dem Display mit derselben Taste zurückwechseln. |
+| Gruppe | **keine** | Das Widget sorgt selbst dafür, dass immer nur eine LED leuchtet. |
+| Farbe AN und AUS: **„Lua darf überschr.“** (*Allow Lua override*) | **beide anhaken** | Nur dann darf das Widget die LED-Farbe setzen. |
+
+Ohne den Haken bei „Lua darf überschr.“ zeigt die LED weiter die normale
+Farbe des Schalters, und das Widget kann sie nicht ändern.
+
+### 3. Taste einem TAB zuordnen
+
+1. Das Widget im Vollbild öffnen und den gewünschten TAB anzeigen.
+2. **Tab-Einstellungen** → **Tab bearbeiten**.
+3. Bei **Anwahlschalter** die Taste wählen, z. B. `SW1↓` (Position „gedrückt“).
+4. **Anwenden**.
+5. Für die TABs 2 bis 6 mit SW2 bis SW6 wiederholen.
+
+Tipp: Wechselt der TAB erst beim Loslassen statt beim Drücken, die andere
+Position (`SW1↑`) wählen.
+
+### 4. Testen
+
+1. Widget im Vollbild öffnen.
+2. Taste SW3 drücken: TAB 3 öffnet sich, nur die LED von SW3 leuchtet grün.
+3. Auf dem Display mit den Pfeilen zu TAB 2 wechseln: jetzt leuchtet nur SW2.
+4. SW3 erneut drücken: wieder TAB 3 und LED SW3.
+
+Hinweis: Die LEDs werden aktualisiert, wenn das Widget im Vollbild auf der
+Bedienseite steht.
+
+## Für Entwickler
+
+- Neue Datei: `tableds.lua` (Modul `app.tableds`), aufgerufen aus `ui.lua`.
+- Farben: `M.onColor` und `M.offColor` in `tableds.lua`.
+- Tests: im Ordner `WIDGETS/lvglMultiSwNG` den Befehl `lua tests/run.lua` ausführen.
+
+---
+
+<a name="english"></a>
+
+# lvglMultiSwNG – TABtoLED (English)
+
+[Deutsch](#lvglmultiswng--tabtoled) | **English**
+
+> **Modified version.** This is a modified version of the `lvglMultiSwNG`
+> widget by Wilhelm Meier ([wimalopaan/LUA](https://github.com/wimalopaan/LUA)),
+> maintained in the fork [TomCat1881/LUA](https://github.com/TomCat1881/LUA), branch `TABtoLED`.
+> Releases of this version are named `lvglMultiSwNG-TABtoLED-v…` and are not
+> original releases. License: GPL-3.0-or-later, like the original (see `LICENSE`).
+
+## What is new?
+
+The function switches **SW1 to SW6** of the Radiomaster **TX16S MK3** show
+which tab is currently open in the widget:
+
+- Select a tab with its function switch **or** tap it on the touch display
+  (arrows at the top in full screen).
+- The LED of the switch assigned to that tab lights up **green**.
+- The LEDs of the other assigned switches are **off**.
+- If the tab has no switch, all assigned LEDs are off.
+
+This works on every radio with customizable switches and the Lua function
+`setCFSLedColor` (checked in the EdgeTX **2.12.6** source for the TX16S MK3).
+Radios without that function work as before.
+
+## Setup step by step
+
+### 1. Install the widget
+
+1. Download the release ZIP `lvglMultiSwNG-TABtoLED_<version>.zip`.
+2. Extract it into the **root of the SD card**. The widget ends up in
+   `/WIDGETS/lvglMultiSwNG/`. Replace existing files.
+3. Restart the radio.
+
+### 2. Configure the function switches (each of SW1 to SW6)
+
+On the radio: **MODEL** → **Customizable Switches**. Then for each switch:
+
+| Setting | Value | Why |
+|---|---|---|
+| Type | **Toggle** (momentary) | Every press is a new event, so after tapping a tab on the display you can switch back with the same key. |
+| Group | **none** | The widget itself makes sure only one LED is lit. |
+| ON and OFF colour: **Allow Lua override** | **tick both** | Only then may the widget set the LED colour. |
+
+Without "Allow Lua override" the LED keeps the switch's normal colour and
+the widget cannot change it.
+
+### 3. Assign a switch to a tab
+
+1. Open the widget in full screen and show the tab.
+2. **Tab settings** → **Edit tab**.
+3. Under **Selection switch** pick the key, e.g. `SW1↓` (pressed position).
+4. **Apply**.
+5. Repeat for tabs 2 to 6 with SW2 to SW6.
+
+Tip: if the tab changes on release instead of on press, pick the other
+position (`SW1↑`).
+
+### 4. Test
+
+1. Open the widget in full screen.
+2. Press SW3: tab 3 opens, only the SW3 LED is green.
+3. Use the arrows on the display to go to tab 2: now only SW2 is lit.
+4. Press SW3 again: back to tab 3 and the SW3 LED.
+
+Note: the LEDs are updated while the widget is in full screen on its control page.
+
+## For developers
+
+- New file: `tableds.lua` (module `app.tableds`), called from `ui.lua`.
+- Colours: `M.onColor` and `M.offColor` in `tableds.lua`.
+- Tests: run `lua tests/run.lua` in the `WIDGETS/lvglMultiSwNG` folder.
