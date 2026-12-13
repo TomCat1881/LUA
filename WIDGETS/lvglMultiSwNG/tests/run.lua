@@ -120,7 +120,7 @@ local function reset()
         end
     end
     setVirtualSwitch, activateVirtualSwitch = nil, nil
-    setCFSLedColor = nil
+    setCFSLedColor, getSourceIndex, getSwitchInfo = nil, nil, nil
     getValue = function() return quality end
     model = {getInfo = function() return {name = "Model/1"} end}
     local directories = {}
@@ -4757,11 +4757,16 @@ test("Function switch LEDs follow the visible tab and release removed assignment
     end
     data.tabs[4] = {kind = "tab", id = 4, name = "Tab 4", address = 3, columns = 2, height = 0, selectSwitch = 0}
     local up = "\226\134\145"
-    getSwitchName = function(index) return ({"SW1" .. up, "SW2" .. up, "SW3" .. up, "SA" .. up})[index] end
+    local down = "\226\134\147"
+    getSwitchName = function(index) return ({"SW1" .. up, "SW2" .. up, "SW3" .. up, "SD" .. down})[index] end
+    local sourceIds = {SW1 = 11, SW2 = 12, SW3 = 13, SD = 4}
+    getSourceIndex = function(name) return sourceIds[name] end
+    getSwitchInfo = function(source) return {isCustomisableSwitch = source > 10} end
     local leds, calls = {}, 0
     setCFSLedColor = function(name, r, g, b)
         calls = calls + 1
-        if not string.match(name, "^SW%d$") then return false end
+        -- EdgeTX 2.12 maps names of ordinary switches to the first function switch LED.
+        if not string.match(name, "^SW%d$") then name = "SW1" end
         leds[name] = r and (r .. "," .. g .. "," .. b) or nil
         return true
     end
@@ -4792,6 +4797,23 @@ test("Function switch LEDs follow the visible tab and release removed assignment
     render(app, view)
     equal(view.tab, 4)
     equal(leds.SW1 .. leds.SW2 .. leds.SW3, "64,64,6464,64,6464,64,64", "A tab without switch shows the base colour on every assigned LED")
+    local ordinary = config.copy(app.tabs[4])
+    ordinary.selectSwitch = 4
+    assert(commit(app, "tab", ordinary))
+    render(app, view)
+    equal(app.tableds.ledName(4), nil, "Ordinary switches have no LED")
+    equal(leds.SW1, "64,64,64", "An ordinary switch must not light the first function switch")
+    for _ = 1, 3 do
+        view.uiJob.page.params.prevButton.press()
+        render(app, view)
+    end
+    equal(view.tab, 1)
+    equal(leds.SW1, "0,255,0", "An ordinary switch must not overwrite the first function switch")
+    for _ = 1, 3 do
+        view.uiJob.page.params.nextButton.press()
+        render(app, view)
+    end
+    equal(view.tab, 4)
     local tab = config.copy(app.tabs[3])
     tab.selectSwitch = 0
     assert(commit(app, "tab", tab))

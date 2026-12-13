@@ -17,6 +17,17 @@ function M.available()
     return type(setCFSLedColor) == "function" and type(getSwitchName) == "function"
 end
 
+-- Only customisable switches have an LED. EdgeTX 2.12 maps every other switch name
+-- (e.g. "SD") to the LED of the first function switch, so other names must be skipped.
+function M.customisable(name)
+    if type(getSourceIndex) == "function" and type(getSwitchInfo) == "function" then
+        local source = getSourceIndex(name)
+        local info = type(source) == "number" and getSwitchInfo(source)
+        return type(info) == "table" and info.isCustomisableSwitch == true
+    end
+    return string.match(name, "^SW%d+$") ~= nil
+end
+
 -- getSwitchName returns a position name such as "SW1" followed by a position symbol.
 -- setCFSLedColor expects the plain switch name.
 function M.ledName(switch)
@@ -25,7 +36,7 @@ function M.ledName(switch)
     if type(name) ~= "string" then return nil end
     name = string.gsub(name, "^!", "")
     name = string.match(name, "^([%w_]+)")
-    if name == nil or name == "" then return nil end
+    if name == nil or name == "" or not M.customisable(name) then return nil end
     return name
 end
 

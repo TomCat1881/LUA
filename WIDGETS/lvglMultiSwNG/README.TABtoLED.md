@@ -21,6 +21,8 @@ welcher TAB gerade im Widget offen ist:
 - Hat der TAB keine Taste, zeigen alle zugeordneten LEDs den Grundton.
 - Tasten ohne TAB behalten die Farbe aus dem Modellmenü. Sollen sie dunkel
   sein, dort AN- und AUS-Farbe auf **Aus** stellen.
+- Normale Schalter (z. B. `SD`) können einen TAB weiterhin anwählen, haben
+  aber keine LED. Sie verändern keine LED der Funktionstasten.
 
 Das funktioniert auf jedem Sender mit anpassbaren Schaltern und der
 Lua-Funktion `setCFSLedColor` (geprüft im Quellcode von EdgeTX **2.12.6**
@@ -103,6 +105,8 @@ which tab is currently open in the widget:
 - If the tab has no switch, all assigned LEDs show the base colour.
 - Switches without a tab keep the colour from the model menu. To keep them
   dark, set their ON and OFF colour to **Off** there.
+- Ordinary switches (e.g. `SD`) can still select a tab but have no LED.
+  They never change a function switch LED.
 
 This works on every radio with customizable switches and the Lua function
 `setCFSLedColor` (checked in the EdgeTX **2.12.6** source for the TX16S MK3).
