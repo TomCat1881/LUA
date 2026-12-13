@@ -72,9 +72,25 @@ Position (`SW1↑`) wählen.
 Hinweis: Die LEDs werden aktualisiert, wenn das Widget im Vollbild auf der
 Bedienseite steht.
 
+## Zeilenumbruch in Button-Namen
+
+Lange Namen von Schaltern und Tastern werden nicht mehr abgeschnitten,
+wenn der Button hoch genug für mehrere Zeilen ist (z. B. 4 Spalten, Höhe 95).
+
+- **Automatisch:** Ist ein Name zu breit, wird er an den Leerzeichen auf
+  mehrere Zeilen verteilt. Reicht die Höhe nicht, nimmt das Widget eine
+  kleinere Schrift.
+- **Manuell:** Ein Backslash `\` im Namen erzwingt dort einen Umbruch, z. B.
+  `Licht\vorne` ergibt „Licht“ und darunter „vorne“. Den `\` findest du auf der
+  Bildschirmtastatur bei den Sonderzeichen (Taste `1#`).
+- Im Eingabefeld „Name“ bleibt der `\` sichtbar. Nur auf dem Button wird er
+  zum Umbruch. In Listen, über Schiebereglern und Kippschaltern steht statt
+  des `\` ein Leerzeichen.
+
 ## Für Entwickler
 
 - Neue Datei: `tableds.lua` (Modul `app.tableds`), aufgerufen aus `ui.lua`.
+- Zeilenumbruch: `buttonText` und `wrapLines` in `ui.lua`.
 - Farben: `M.onColor` (aktiv, grün) und `M.offColor` (Grundton) in `tableds.lua`.
 - Tests: im Ordner `WIDGETS/lvglMultiSwNG` den Befehl `lua tests/run.lua` ausführen.
 
@@ -154,8 +170,22 @@ position (`SW1↑`).
 
 Note: the LEDs are updated while the widget is in full screen on its control page.
 
+## Line breaks in button names
+
+Long names of switches and momentary buttons are no longer cut off when the
+button is tall enough for several lines (e.g. 4 columns, height 95).
+
+- **Automatic:** if a name is too wide, it is split into several lines at
+  spaces. If the height is not enough, the widget uses a smaller font.
+- **Manual:** a backslash `\` in the name forces a line break there, e.g.
+  `Licht\vorne` shows "Licht" with "vorne" below. On the on-screen keyboard
+  the `\` is on the symbol page (key `1#`).
+- The name input field still shows the `\`. Only the button turns it into a
+  line break. Lists and the captions of sliders and toggles show a space instead.
+
 ## For developers
 
 - New file: `tableds.lua` (module `app.tableds`), called from `ui.lua`.
+- Line breaks: `buttonText` and `wrapLines` in `ui.lua`.
 - Colours: `M.onColor` (active, green) and `M.offColor` (base colour) in `tableds.lua`.
 - Tests: run `lua tests/run.lua` in the `WIDGETS/lvglMultiSwNG` folder.
