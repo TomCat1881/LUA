@@ -4882,10 +4882,11 @@ test("Control captions show operating switches but never activation switches or 
         LCD_W, LCD_H = screen[1], screen[2]
         local view = {zone = {w = LCD_W, h = LCD_H}, app = app, page = "control"}
         render(app, view)
-        equal(view.refs.c1.definition.text, "Output 1 [SA^]")
-        equal(view.refs.c4.definition.text, "Output 4 [SC^]")
-        equal(view.refs.c6.definition.text, "Output 6")
-        equal(view.refs.c8.definition.text, "Output 8 [!SA^]")
+        local function caption(name) return (string.gsub(view.refs[name].definition.text, "\n", " ")) end
+        equal(caption("c1"), "Output 1 [SA^]")
+        equal(caption("c4"), "Output 4 [SC^]")
+        equal(caption("c6"), "Output 6")
+        equal(caption("c8"), "Output 8 [!SA^]")
         assert(find(function(item) return item.type == "label" and item.text == "Output 2 [6pos2]" end))
         equal(view.refs.c3title.definition.text, "Output 3 [SB^ / SBv]")
         equal(view.refs.c7title.definition.text, "Output 7 [SCv]")
@@ -4910,6 +4911,47 @@ test("Control captions show operating switches but never activation switches or 
     local fresh = appInstance("control-caption")
     ready(fresh)
     for id = 1, 8 do equal(fresh.controls[id].name, "Output " .. id) end
+end)
+
+test("Button captions wrap at backslashes and to the button width without changing saved names", function()
+    local data = config.defaults()
+    data.header.autoSave = 0
+    data.tabs[1].columns, data.tabs[1].height = 4, 95
+    data.controls[1].name = "Licht\\vorne"
+    data.controls[2].name = "Arbeitsscheinwerfer hinten links"
+    data.controls[3].name = "Horn"
+    data.controls[4].type, data.controls[4].name = 4, "Hupe \\ kurz"
+    data.controls[5].type, data.controls[5].name = 5, "Gas\\links"
+    finish(storage.save("button-wrap.a.lua", data, 1), storage.stepSave)
+    local app = appInstance("button-wrap")
+    ready(app)
+    LCD_W, LCD_H = 800, 480
+    local view = {zone = {w = LCD_W, h = LCD_H}, app = app, page = "control"}
+    render(app, view)
+    local manual = view.refs.c1.definition
+    equal(manual.text, "Licht\nvorne")
+    equal(view.refs.c4.definition.text, "Hupe\nkurz")
+    local long = view.refs.c2.definition
+    local lines = {}
+    for line in string.gmatch(long.text, "[^\n]+") do
+        lines[#lines + 1] = line
+        assert(lcd.sizeText(line, long.font) <= long.w - 24, "line too wide: " .. line)
+    end
+    assert(#lines > 1, "long caption did not wrap")
+    equal(table.concat(lines, " "), "Arbeitsscheinwerfer hinten links")
+    local _, lineHeight = lcd.sizeText("M", long.font)
+    assert(#lines * lineHeight <= long.h - 6, "wrapped caption too high")
+    equal(view.refs.c3.definition.text, "Horn")
+    equal(view.refs.c3.definition.font, 0)
+    assert(find(function(item) return item.type == "label" and item.text == "Gas links" end))
+    assert(not find(function(item)
+        return type(item.text) == "string" and string.find(item.text, "\\", 1, true)
+    end))
+    save(app)
+    local fresh = appInstance("button-wrap")
+    ready(fresh)
+    equal(fresh.controls[1].name, "Licht\\vorne")
+    equal(fresh.controls[2].name, "Arbeitsscheinwerfer hinten links")
 end)
 
 test("ELRS versions migrate legacy destinations and reject invalid explicit versions", function()

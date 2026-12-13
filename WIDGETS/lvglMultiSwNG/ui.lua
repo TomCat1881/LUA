@@ -186,6 +186,49 @@ local function controlTitle(control)
     return control.name .. " [" .. table.concat(names, " / ") .. "]"
 end
 
+-- A backslash in a control name marks a manual line break on its button.
+local function plainTitle(control)
+    return (string.gsub(controlTitle(control), "%s*\\%s*", " "))
+end
+
+local function wrapLines(text, font, width)
+    local lines = {}
+    for part in string.gmatch(text .. "\\", "(.-)\\") do
+        local line = ""
+        for word in string.gmatch(part, "%S+") do
+            local candidate = line == "" and word or line .. " " .. word
+            if line ~= "" and lcd.sizeText(candidate, font) > width then
+                lines[#lines + 1], line = line, word
+            else
+                line = candidate
+            end
+        end
+        lines[#lines + 1] = line
+    end
+    return lines
+end
+
+-- Wraps a button caption at manual breaks and, when it is too wide, at spaces;
+-- falls back to smaller fonts until all lines fit the button.
+local function buttonText(text, font, width, height)
+    width, height = width - 2 * scaled(8), height - 2 * scaled(2)
+    if not string.find(text, "\\", 1, true) and lcd.sizeText(text, font) <= width then
+        return text, font
+    end
+    local wrapped, wrappedFont
+    for _, candidate in ipairs({font, SMLSIZE, TINSIZE}) do
+        local lines = wrapLines(text, candidate, width)
+        local _, lineHeight = lcd.sizeText("M", candidate)
+        local fits = #lines * lineHeight <= height
+        for _, line in ipairs(lines) do
+            if lcd.sizeText(line, candidate) > width then fits = false; break end
+        end
+        wrapped, wrappedFont = table.concat(lines, "\n"), candidate
+        if fits then break end
+    end
+    return wrapped, wrappedFont
+end
+
 local function threePosition(control, width, height, active, set)
     local textPad, gap = scaled(2), scaled(2)
     local buttonWidth = math.max(1, math.floor((width - 2 * gap) / 3))
@@ -230,10 +273,11 @@ local function controlBody(view, control, width, height)
     end
     local common = {
         type = control.type == 4 and "momentaryButton" or "button",
-        name = "c" .. id, text = controlTitle(control), w = width, h = height,
-        color = control.color, textColor = control.textColor, font = control.font,
+        name = "c" .. id, w = width, h = height,
+        color = control.color, textColor = control.textColor,
         active = active,
     }
+    common.text, common.font = buttonText(controlTitle(control), control.font, width, height)
     if control.type == 1 then
         common.checked = app.values[id] ~= 0
         common.press = function()
@@ -254,7 +298,7 @@ local function controlBody(view, control, width, height)
         positions.x, positions.y = 0, captionHeight
         return {type = "box", w = width, h = height, scrollBar = false, scrollDir = lvgl.SCROLL_OFF,
                 children = {
-                    {type = "label", name = "c" .. id .. "title", text = controlTitle(control),
+                    {type = "label", name = "c" .. id .. "title", text = plainTitle(control),
                      w = width, h = captionHeight, font = SMLSIZE, color = control.textColor, align = CENTER},
                     positions,
                 }}
@@ -273,7 +317,7 @@ local function controlBody(view, control, width, height)
                      scrollBar = false, scrollDir = lvgl.SCROLL_OFF, children = {input}}
         end
         return {type = "box", w = width, h = height, flexFlow = lvgl.FLOW_COLUMN,
-                children = {{type = "label", text = controlTitle(control), font = control.font,
+                children = {{type = "label", text = plainTitle(control), font = control.font,
                              color = control.textColor, w = width - 8, align = CENTER}, input}}
     end
     if control.image ~= "" then
@@ -378,7 +422,7 @@ local function tabControlRow(view, width, control)
     return {type = "box", w = width, h = height + gap, scrollBar = false, scrollDir = lvgl.SCROLL_OFF,
             children = {
                 {type = "label", x = 0, y = gap / 2, w = addressX - gap, h = height,
-                 text = controlTitle(control), align = LEFT | VCENTER},
+                 text = plainTitle(control), align = LEFT | VCENTER},
                 {type = "label", x = addressX, y = gap / 2, w = addressWidth, h = height,
                  text = address .. " / " .. control.output, align = LEFT | VCENTER,
                  color = address ~= tab.address and RED or nil},
