@@ -57,8 +57,8 @@ jobs:
             echo "changed=true"
             echo "name=$name"
             echo "version=$version"
-            echo "tag=$name-v$version"
-            echo "archive=${name}_${version}.zip"
+            echo "tag=$name-TABtoLED-v$version"
+            echo "archive=${name}-TABtoLED_${version}.zip"
           } >> "$GITHUB_OUTPUT"
 
       - name: Package widget
@@ -85,6 +85,6 @@ jobs:
           set -euo pipefail
           gh release create "$TAG" "$RUNNER_TEMP/$ARCHIVE" \
             --target "$GITHUB_SHA" \
-            --title "$WIDGET_NAME $VERSION" \
-            --notes "Only $WIDGET_NAME, version $VERSION. Extract the ZIP into the root of the EdgeTX SD card. Existing model configurations are not included." \
+            --title "$WIDGET_NAME TABtoLED $VERSION" \
+            --notes "Modified version (TABtoLED fork of wimalopaan/LUA): $WIDGET_NAME, version $VERSION, shows the selected tab on the function switch LEDs. See WIDGETS/lvglMultiSwNG/README.TABtoLED.md. Extract the ZIP into the root of the EdgeTX SD card. Existing model configurations are not included." \
             --latest=true
