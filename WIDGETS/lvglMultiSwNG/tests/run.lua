@@ -4961,7 +4961,7 @@ test("Control captions show operating switches but never activation switches or 
         LCD_W, LCD_H = screen[1], screen[2]
         local view = {zone = {w = LCD_W, h = LCD_H}, app = app, page = "control"}
         render(app, view)
-        local function caption(name) return (string.gsub(view.refs[name].definition.text, "\n", " ")) end
+        local function caption(name) return (string.gsub(view.refs[name].definition.text, "\n%s*", " ")) end
         equal(caption("c1"), "Output 1 [SA^]")
         equal(caption("c4"), "Output 4 [SC^]")
         equal(caption("c6"), "Output 6")
@@ -5012,11 +5012,20 @@ test("Button captions wrap at backslashes and to the button width without changi
     equal(view.refs.c4.definition.text, "Hupe\nkurz")
     local long = view.refs.c2.definition
     local lines = {}
+    local widest, space = 0, lcd.sizeText("M M", long.font) - lcd.sizeText("MM", long.font)
     for line in string.gmatch(long.text, "[^\n]+") do
-        lines[#lines + 1] = line
+        local indent, word = string.match(line, "^( *)(.*)$")
+        lines[#lines + 1] = {indent = lcd.sizeText(indent, long.font), width = lcd.sizeText(word, long.font)}
+        widest = math.max(widest, lcd.sizeText(word, long.font))
         assert(lcd.sizeText(line, long.font) <= long.w - 24, "line too wide: " .. line)
     end
     assert(#lines > 1, "long caption did not wrap")
+    for _, line in ipairs(lines) do
+        local centre = line.indent + line.width / 2
+        assert(math.abs(centre - widest / 2) <= space, "line is not centred")
+    end
+    lines = {}
+    for line in string.gmatch(long.text, "[^\n]+") do lines[#lines + 1] = string.match(line, "^ *(.*)$") end
     equal(table.concat(lines, " "), "Arbeitsscheinwerfer hinten links")
     local _, lineHeight = lcd.sizeText("M", long.font)
     assert(#lines * lineHeight <= long.h - 6, "wrapped caption too high")

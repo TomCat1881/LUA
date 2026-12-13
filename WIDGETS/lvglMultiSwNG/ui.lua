@@ -208,6 +208,24 @@ local function wrapLines(text, font, width)
     return lines
 end
 
+-- EdgeTX draws multi-line button text left-aligned, so shorter lines are
+-- indented with spaces to centre them under the widest line.
+local function centreLines(lines, font)
+    local widest, widths = 0, {}
+    for index, line in ipairs(lines) do
+        widths[index] = lcd.sizeText(line, font)
+        widest = math.max(widest, widths[index])
+    end
+    local space = lcd.sizeText("M M", font) - lcd.sizeText("MM", font)
+    if space <= 0 then return lines end
+    local centred = {}
+    for index, line in ipairs(lines) do
+        local count = math.floor((widest - widths[index]) / (2 * space) + 0.5)
+        centred[index] = string.rep(" ", count) .. line
+    end
+    return centred
+end
+
 -- Wraps a button caption at manual breaks and, when it is too wide, at spaces;
 -- falls back to smaller fonts until all lines fit the button.
 local function buttonText(text, font, width, height)
@@ -223,7 +241,7 @@ local function buttonText(text, font, width, height)
         for _, line in ipairs(lines) do
             if lcd.sizeText(line, candidate) > width then fits = false; break end
         end
-        wrapped, wrappedFont = table.concat(lines, "\n"), candidate
+        wrapped, wrappedFont = table.concat(centreLines(lines, candidate), "\n"), candidate
         if fits then break end
     end
     return wrapped, wrappedFont

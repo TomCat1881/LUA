@@ -83,6 +83,7 @@ wenn der Button hoch genug für mehrere Zeilen ist (z. B. 4 Spalten, Höhe 95).
 - **Manuell:** Ein Backslash `\` im Namen erzwingt dort einen Umbruch, z. B.
   `Licht\vorne` ergibt „Licht“ und darunter „vorne“. Den `\` findest du auf der
   Bildschirmtastatur bei den Sonderzeichen (Taste `1#`).
+- Alle Zeilen stehen mittig auf dem Button.
 - Im Eingabefeld „Name“ bleibt der `\` sichtbar. Nur auf dem Button wird er
   zum Umbruch. In Listen, über Schiebereglern und Kippschaltern steht statt
   des `\` ein Leerzeichen.
@@ -180,6 +181,7 @@ button is tall enough for several lines (e.g. 4 columns, height 95).
 - **Manual:** a backslash `\` in the name forces a line break there, e.g.
   `Licht\vorne` shows "Licht" with "vorne" below. On the on-screen keyboard
   the `\` is on the symbol page (key `1#`).
+- All lines are centred on the button.
 - The name input field still shows the `\`. Only the button turns it into a
   line break. Lists and the captions of sliders and toggles show a space instead.
 
