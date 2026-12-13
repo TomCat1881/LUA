@@ -16,8 +16,11 @@ welcher TAB gerade im Widget offen ist:
 - Du wählst einen TAB mit der Funktionstaste **oder** tippst ihn auf dem
   Display an (Pfeile oben im Vollbild).
 - Die LED der Taste, die diesem TAB zugeordnet ist, leuchtet **grün**.
-- Die LEDs der anderen zugeordneten Tasten sind **aus**.
-- Hat der TAB keine Taste, sind alle zugeordneten LEDs aus.
+- Die LEDs der anderen zugeordneten Tasten leuchten in einem schwachen
+  **Grundton** (Grau, `0x404040`). So siehst du, welche Tasten einen TAB haben.
+- Hat der TAB keine Taste, zeigen alle zugeordneten LEDs den Grundton.
+- Tasten ohne TAB behalten die Farbe aus dem Modellmenü. Sollen sie dunkel
+  sein, dort AN- und AUS-Farbe auf **Aus** stellen.
 
 Das funktioniert auf jedem Sender mit anpassbaren Schaltern und der
 Lua-Funktion `setCFSLedColor` (geprüft im Quellcode von EdgeTX **2.12.6**
@@ -40,7 +43,7 @@ Am Sender: **MODELL** → **Anpassbare Schalter**
 | Einstellung | Wert | Warum |
 |---|---|---|
 | Typ | **Taster** (*Toggle*) | Jeder Druck ist ein neues Signal. So kannst du nach dem Antippen auf dem Display mit derselben Taste zurückwechseln. |
-| Gruppe | **keine** | Das Widget sorgt selbst dafür, dass immer nur eine LED leuchtet. |
+| Gruppe | **keine** | Das Widget sorgt selbst dafür, dass immer nur eine LED grün leuchtet. |
 | Farbe AN und AUS: **„Lua darf überschr.“** (*Allow Lua override*) | **beide anhaken** | Nur dann darf das Widget die LED-Farbe setzen. |
 
 Ohne den Haken bei „Lua darf überschr.“ zeigt die LED weiter die normale
@@ -60,8 +63,8 @@ Position (`SW1↑`) wählen.
 ### 4. Testen
 
 1. Widget im Vollbild öffnen.
-2. Taste SW3 drücken: TAB 3 öffnet sich, nur die LED von SW3 leuchtet grün.
-3. Auf dem Display mit den Pfeilen zu TAB 2 wechseln: jetzt leuchtet nur SW2.
+2. Taste SW3 drücken: TAB 3 öffnet sich, SW3 leuchtet grün, die anderen zugeordneten Tasten grau.
+3. Auf dem Display mit den Pfeilen zu TAB 2 wechseln: jetzt leuchtet SW2 grün.
 4. SW3 erneut drücken: wieder TAB 3 und LED SW3.
 
 Hinweis: Die LEDs werden aktualisiert, wenn das Widget im Vollbild auf der
@@ -70,7 +73,7 @@ Bedienseite steht.
 ## Für Entwickler
 
 - Neue Datei: `tableds.lua` (Modul `app.tableds`), aufgerufen aus `ui.lua`.
-- Farben: `M.onColor` und `M.offColor` in `tableds.lua`.
+- Farben: `M.onColor` (aktiv, grün) und `M.offColor` (Grundton) in `tableds.lua`.
 - Tests: im Ordner `WIDGETS/lvglMultiSwNG` den Befehl `lua tests/run.lua` ausführen.
 
 ---
@@ -95,8 +98,11 @@ which tab is currently open in the widget:
 - Select a tab with its function switch **or** tap it on the touch display
   (arrows at the top in full screen).
 - The LED of the switch assigned to that tab lights up **green**.
-- The LEDs of the other assigned switches are **off**.
-- If the tab has no switch, all assigned LEDs are off.
+- The LEDs of the other assigned switches show a dim **base colour**
+  (grey, `0x404040`), so you can see which switches have a tab.
+- If the tab has no switch, all assigned LEDs show the base colour.
+- Switches without a tab keep the colour from the model menu. To keep them
+  dark, set their ON and OFF colour to **Off** there.
 
 This works on every radio with customizable switches and the Lua function
 `setCFSLedColor` (checked in the EdgeTX **2.12.6** source for the TX16S MK3).
@@ -118,7 +124,7 @@ On the radio: **MODEL** → **Customizable Switches**. Then for each switch:
 | Setting | Value | Why |
 |---|---|---|
 | Type | **Toggle** (momentary) | Every press is a new event, so after tapping a tab on the display you can switch back with the same key. |
-| Group | **none** | The widget itself makes sure only one LED is lit. |
+| Group | **none** | The widget itself makes sure only one LED is green. |
 | ON and OFF colour: **Allow Lua override** | **tick both** | Only then may the widget set the LED colour. |
 
 Without "Allow Lua override" the LED keeps the switch's normal colour and
@@ -138,8 +144,8 @@ position (`SW1↑`).
 ### 4. Test
 
 1. Open the widget in full screen.
-2. Press SW3: tab 3 opens, only the SW3 LED is green.
-3. Use the arrows on the display to go to tab 2: now only SW2 is lit.
+2. Press SW3: tab 3 opens, SW3 is green, the other assigned switches are grey.
+3. Use the arrows on the display to go to tab 2: now SW2 is green.
 4. Press SW3 again: back to tab 3 and the SW3 LED.
 
 Note: the LEDs are updated while the widget is in full screen on its control page.
@@ -147,5 +153,5 @@ Note: the LEDs are updated while the widget is in full screen on its control pag
 ## For developers
 
 - New file: `tableds.lua` (module `app.tableds`), called from `ui.lua`.
-- Colours: `M.onColor` and `M.offColor` in `tableds.lua`.
+- Colours: `M.onColor` (active, green) and `M.offColor` (base colour) in `tableds.lua`.
 - Tests: run `lua tests/run.lua` in the `WIDGETS/lvglMultiSwNG` folder.

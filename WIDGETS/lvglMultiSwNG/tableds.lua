@@ -4,12 +4,12 @@
 
 -- Radios with customisable function switches (e.g. TX16S MK3, SW1..SW6) can let Lua
 -- override the LED colour of each switch. The LED of the switch assigned to the visible
--- tab lights up, the LEDs of the other assigned switches turn off. EdgeTX only uses the
+-- tab lights up green, the LEDs of the other assigned switches show a dim base colour. EdgeTX only uses the
 -- override if "Lua override" is enabled for the ON and OFF colour of that switch.
 
 local app = ...
 local M = {}
-M.onColor, M.offColor = {0, 255, 0}, {0, 0, 0}
+M.onColor, M.offColor = {0, 255, 0}, {0x40, 0x40, 0x40}
 local shownTab, shownRevision
 local managed = {}
 
