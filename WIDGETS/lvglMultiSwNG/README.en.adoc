@@ -45,6 +45,10 @@ Scroll to reach the footer if necessary.
 * Controls have a type, address/output, appearance and optional
   switch/source assignments. Address `-1` inherits the tab address.
   Address/output combinations must be unique across all tabs.
+* Long control names wrap at spaces on buttons and use a smaller font when
+  needed; all lines are centred. A `\` in the name forces a line break there
+  (e.g. `Light\front`). The name field still shows the `\`; lists and
+  captions show a space instead.
 * `Apply` activates a validated draft; `Cancel` discards it.
   `Global` contains the protocol, widget name and `Auto-Save`.
 * Auto-Save is enabled for new configurations.

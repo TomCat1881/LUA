@@ -45,6 +45,10 @@ Die Fußzeile ist bei Bedarf durch Scrollen erreichbar.
 * Elemente besitzen Art, Adresse/Ausgang, Darstellung und optionale
   Schalter-/Quellenzuordnungen. Adresse `-1` übernimmt die Tab-Adresse.
   Adresse/Ausgang müssen über alle Tabs eindeutig sein.
+* Lange Elementnamen werden auf Buttons an Leerzeichen umgebrochen und bei
+  Bedarf kleiner dargestellt; alle Zeilen stehen mittig. Ein `\` im Namen
+  erzwingt dort einen Umbruch (z. B. `Licht\vorne`). Im Eingabefeld bleibt
+  der `\` sichtbar, in Listen und Beschriftungen erscheint ein Leerzeichen.
 * `Anwenden` aktiviert einen geprüften Entwurf; `Abbrechen` verwirft ihn.
   Unter `Global` liegen Protokoll, Widget-Name und `Auto-Speichern`.
 * Auto-Speichern ist für neue Konfigurationen eingeschaltet.
